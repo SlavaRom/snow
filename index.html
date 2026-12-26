@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101e2b">
 <title>Морозный раунд — новогодняя викторина</title>
-<meta name="description" content="Новогодняя командная викторина: три темы, девять вопросов и игра на очки.">
-<link rel="stylesheet" href="style-v2.css">
-<script src="game-v2.js" defer></script>
+<meta name="description" content="Новогодняя командная викторина: четыре темы, двенадцать вопросов и игра на очки.">
+<link rel="stylesheet" href="style-v3.css">
+<script src="game-v3.js" defer></script>
 </head>
 <body>
 <div class="snow" aria-hidden="true"><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>✧</span><span>❄</span><span>✦</span></div>
@@ -17,7 +17,7 @@
 <div class="actions"><button id="full" class="quiet" title="Полноэкранный режим"><span aria-hidden="true">⛶</span> <span class="desktop">На весь экран</span></button><button id="reset" class="quiet" title="Начать заново"><span aria-hidden="true">↻</span> <span class="desktop">Новая игра</span></button></div>
 </header>
 <section class="game" aria-label="Игровое поле">
-<div class="board-top"><div><h2>Выберите вопрос</h2><p>Чем больше очков, тем сложнее вопрос.</p></div><div class="progress"><span id="progressText">0 из 9</span><div class="track"><div id="progressBar"></div></div></div></div>
+<div class="board-top"><div><h2>Выберите вопрос</h2><p>Чем больше очков, тем сложнее вопрос.</p></div><div class="progress"><span id="progressText">0 из 12</span><div class="track"><div id="progressBar"></div></div></div></div>
 <div id="board" class="board"></div>
 <div id="result" class="result" hidden></div>
 </section>
@@ -29,7 +29,7 @@
 </main>
 <dialog id="questionDialog" class="question-dialog">
 <div class="dialog-top"><div id="category" class="category"></div><button id="close" class="quiet close" aria-label="Вернуться к игровому полю">✕</button></div>
-<div class="question-center"><div id="value" class="value"></div><p id="question" class="question"></p><div id="answerPanel" class="answer-panel" hidden><div class="answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><p id="answer"></p></div></div>
+<div class="question-center"><div id="value" class="value"></div><p id="question" class="question"></p><div id="emojiClues" class="emoji-clues" hidden></div><div id="answerPanel" class="answer-panel" hidden><div class="answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><p id="answer"></p></div></div>
 <div id="revealArea" class="dialog-actions"><button id="reveal" class="primary">Показать ответ</button></div>
 <div id="scoreArea" hidden><p class="score-instruction">Начислите очки команде или пропустите начисление</p><div id="scoreButtons"></div><div class="dialog-actions"><button id="finish" class="primary">Без начисления</button></div></div>
 </dialog>

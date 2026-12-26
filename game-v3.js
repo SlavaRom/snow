@@ -14,8 +14,14 @@ const categories = [
     {value:100,q:'В какой стране встречают Новый год, съедая 12 виноградин под удары часов?',a:'Испания'},
     {value:200,q:'Как называется шотландский праздник встречи Нового года?',a:'Хогманай (Hogmanay)'},
     {value:300,q:'Сколько раз традиционно звонят колокола буддийских храмов Японии в новогоднюю ночь?',a:'108 раз'}
+  ]},
+  {name:'Мультики',icon:'🧸',questions:[
+    {value:100,q:'Угадайте мультфильм',emoji:['👴','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето'},
+    {value:200,q:'Угадайте мультфильм',emoji:['☃️','✉️','🎄'],emojiLabel:'Снеговик, письмо, ёлка',a:'Снеговик-почтовик'},
+    {value:300,q:'Угадайте мультфильм',emoji:['🗓️','👧','❄️','🌼'],emojiLabel:'Календарь, девочка, снежинка, цветок',a:'Двенадцать месяцев'}
   ]}
 ];
+const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
 const $=id=>document.getElementById(id);
 const colors=['#8de6ca','#ffd58a','#a7c7ff','#f3aad0'];
 const blank=()=>({used:[],teams:[{name:'Команда 1',score:0},{name:'Команда 2',score:0}]});
@@ -45,8 +51,8 @@ function renderBoard(){
     });
     $('board').append(col);
   });
-  const n=state.used.length;$('progressText').textContent=n+' из 9';$('progressBar').style.width=(n/9*100)+'%';
-  if(n===9){
+  const n=state.used.length;$('progressText').textContent=n+' из '+totalQuestions;$('progressBar').style.width=(n/totalQuestions*100)+'%';
+  if(n===totalQuestions){
     const high=Math.max(...state.teams.map(t=>t.score));
     const winners=state.teams.filter(t=>t.score===high).map(t=>t.name||'Команда');
     $('result').hidden=false;$('result').textContent='🏆 '+(winners.length>1?'Ничья: '+winners.join(', '):'Победитель — '+winners[0])+'! '+high+' очков';
@@ -74,6 +80,11 @@ function openQuestion(ci,qi){
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
   $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('answer').textContent=current.a;
+  const clues=$('emojiClues');clues.replaceChildren();clues.hidden=!current.emoji;
+  if(current.emoji){
+    clues.setAttribute('role','img');clues.setAttribute('aria-label',current.emojiLabel);
+    current.emoji.forEach(emoji=>{const span=document.createElement('span');span.textContent=emoji;span.setAttribute('aria-hidden','true');clues.append(span)});
+  }
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
   $('questionDialog').showModal();$('reveal').focus();
 }
