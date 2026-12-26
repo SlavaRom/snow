@@ -95,7 +95,11 @@ function showClip(){
   });
   video.addEventListener('error',()=>{
     if(activeVideo!==video)return;
-    $('clipPanel').hidden=true;$('question').hidden=false;$('emojiClues').hidden=!question.emoji;
+    const notice=document.createElement('p');notice.textContent='Не удалось воспроизвести отрывок в этом браузере.';
+    notice.style.padding='12px';
+    const link=document.createElement('a');link.textContent='Открыть видео';link.href=question.clip;link.target='_blank';link.rel='noopener';link.style.color='inherit';
+    notice.append(document.createElement('br'),link);
+    $('clipPanel').replaceChildren(notice);$('clipPanel').hidden=false;$('question').hidden=false;$('emojiClues').hidden=!question.emoji;
   });
   $('clipPanel').append(video);
   video.src=question.clip;
