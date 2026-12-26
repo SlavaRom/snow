@@ -71,6 +71,7 @@ function renderTeams(){
 function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
   current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
+  $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
   $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('answer').textContent=current.a;
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
@@ -82,16 +83,15 @@ function renderScoreButtons(){
     const el=document.createElement('div');el.className='score-team';
     const name=document.createElement('b');name.textContent=t.name;name.style.color=colors[i];
     const group=document.createElement('div');
-    for(const sign of [1,-1]){
-      const btn=button((sign===1?'+':'−')+current.value,'score-btn '+(sign===1?'plus':'minus'),()=>{
-        if(awarded.has(i+':'+sign)||[...awarded].some(k=>k.startsWith(i+':')))return;
-        t.score+=sign*current.value;awarded.add(i+':'+sign);save();renderTeams();renderScoreButtons();
-      });
-      const selected=awarded.has(i+':'+sign);btn.classList.toggle('selected',selected);btn.disabled=[...awarded].some(k=>k.startsWith(i+':'));
-      btn.setAttribute('aria-label',(sign===1?'Начислить ':'Снять ')+current.value+' — '+t.name);
-      if(selected)btn.textContent='✓ '+btn.textContent;
-      group.append(btn);
-    }
+    const btn=button('+'+current.value,'score-btn plus',()=>{
+      if(awarded.has(i))return;
+      t.score+=current.value;awarded.add(i);save();renderTeams();renderScoreButtons();
+      $('finish').textContent='К игровому полю';
+    });
+    btn.classList.toggle('selected',awarded.has(i));btn.disabled=awarded.has(i);
+    btn.setAttribute('aria-label','Начислить '+current.value+' — '+t.name);
+    if(awarded.has(i))btn.textContent='✓ '+btn.textContent;
+    group.append(btn);
     el.append(name,group);$('scoreButtons').append(el);
   });
 }
