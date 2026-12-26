@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101e2b">
+<title>Морозный раунд — новогодняя викторина</title>
+<meta name="description" content="Новогодняя командная викторина: три темы, девять вопросов и игра на очки.">
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<div class="snow" aria-hidden="true"><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>✧</span><span>❄</span><span>✦</span></div>
+<main class="layout">
+<header class="top">
+<div class="brand"><div class="brand-icon" aria-hidden="true">❄</div><div><div class="brand-small">НОВОГОДНЯЯ ВИКТОРИНА</div><h1>Морозный раунд<span>.</span></h1></div></div>
+<div class="actions"><button id="full" class="quiet" title="Полноэкранный режим"><span aria-hidden="true">⛶</span> <span class="desktop">На весь экран</span></button><button id="reset" class="quiet" title="Начать заново"><span aria-hidden="true">↻</span> <span class="desktop">Новая игра</span></button></div>
+</header>
+<section class="game" aria-label="Игровое поле">
+<div class="board-top"><div><h2>Выберите вопрос</h2><p>Чем больше очков, тем сложнее вопрос.</p></div><div class="progress"><span id="progressText">0 из 9</span><div class="track"><div id="progressBar"></div></div></div></div>
+<div id="board" class="board"></div>
+<div id="result" class="result" hidden></div>
+</section>
+<section class="teams-panel" aria-label="Счёт команд">
+<div class="team-heading"><h2>Счёт команд</h2><button class="small-btn" id="addTeam">+ Команда</button></div>
+<div id="teams" class="teams"></div>
+</section>
+<footer>Выбирайте вопросы, обсуждайте ответы и начисляйте очки. <span>С наступающим Новым годом! ✨</span></footer>
+</main>
+<dialog id="questionDialog" class="question-dialog">
+<div class="dialog-top"><div id="category" class="category"></div><button id="close" class="quiet close" aria-label="Вернуться к игровому полю">✕</button></div>
+<div class="question-center"><div id="value" class="value"></div><p id="question" class="question"></p><div id="answerPanel" class="answer-panel" hidden><div class="answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><p id="answer"></p></div></div>
+<div id="revealArea" class="dialog-actions"><button id="reveal" class="primary">Показать ответ</button></div>
+<div id="scoreArea" hidden><p class="score-instruction">Начислите или снимите очки у команды</p><div id="scoreButtons"></div><div class="dialog-actions"><button id="finish" class="primary">К игровому полю</button></div></div>
+</dialog>
+<dialog id="resetDialog" class="confirm"><h2>Начать новую игру?</h2><p>Все очки и открытые вопросы будут сброшены.</p><div class="confirm-buttons"><button id="cancelReset" class="quiet">Отмена</button><button id="confirmReset" class="primary">Начать заново</button></div></dialog>
+</body>
+</html>

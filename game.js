@@ -1,0 +1,114 @@
+'use strict';
+const categories = [
+  {name:'Новогодние традиции',icon:'🎄',questions:[
+    {value:100,q:'Как зовут внучку и помощницу Деда Мороза?',a:'Снегурочка'},
+    {value:200,q:'В каком российском городе находится известная резиденция Деда Мороза?',a:'Великий Устюг'},
+    {value:300,q:'Какой российский правитель распорядился встречать Новый год 1 января, начиная с 1700 года?',a:'Пётр I'}
+  ]},
+  {name:'Зимнее кино',icon:'🎬',questions:[
+    {value:100,q:'В какой город случайно прилетает Женя Лукашин в фильме «Ирония судьбы, или С лёгким паром!»?',a:'Ленинград'},
+    {value:200,q:'Как зовут мальчика, которого семья оставила дома в фильме «Один дома»?',a:'Кевин Маккалистер'},
+    {value:300,q:'Как зовут главную героиню советского фильма-сказки «Морозко» 1964 года?',a:'Настенька'}
+  ]},
+  {name:'Новый год в мире',icon:'🌍',questions:[
+    {value:100,q:'В какой стране встречают Новый год, съедая 12 виноградин под удары часов?',a:'Испания'},
+    {value:200,q:'Как называется шотландский праздник встречи Нового года?',a:'Хогманай (Hogmanay)'},
+    {value:300,q:'Сколько раз традиционно звонят колокола буддийских храмов Японии в новогоднюю ночь?',a:'108 раз'}
+  ]}
+];
+const $=id=>document.getElementById(id);
+const colors=['#8de6ca','#ffd58a','#a7c7ff','#f3aad0'];
+const blank=()=>({used:[],teams:[{name:'Команда 1',score:0},{name:'Команда 2',score:0}]});
+let state=blank();
+try {
+  const saved=JSON.parse(localStorage.getItem('moroznyi-raund-v1'));
+  if(saved&&Array.isArray(saved.used)&&Array.isArray(saved.teams)&&saved.teams.length>=1&&saved.teams.length<=4&&saved.teams.every(t=>typeof t.name==='string'&&Number.isFinite(t.score)))state=saved;
+}catch{}
+let current=null,revealed=false,awarded=new Set();
+function save(){try{localStorage.setItem('moroznyi-raund-v1',JSON.stringify(state))}catch{}}
+function button(text,cls,fn){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function renderBoard(){
+  $('board').replaceChildren();
+  categories.forEach((cat,ci)=>{
+    const col=document.createElement('div');col.className='category-card';
+    const head=document.createElement('div');head.className='category-head';
+    const icon=document.createElement('span');icon.className='category-icon';icon.textContent=cat.icon;icon.setAttribute('aria-hidden','true');
+    const title=document.createElement('h3');title.textContent=cat.name;head.append(icon,title);col.append(head);
+    cat.questions.forEach((q,qi)=>{
+      const key=ci+'-'+qi;
+      const used=state.used.includes(key);
+      const tile=button('','tile',()=>openQuestion(ci,qi));
+      tile.disabled=used;tile.setAttribute('aria-label',cat.name+', '+q.value+' очков'+(used?', сыграно':''));
+      const strong=document.createElement('strong');strong.textContent=used?'✓':q.value;tile.append(strong);
+      if(used){const label=document.createElement('span');label.textContent='Сыграно';tile.append(label)}
+      col.append(tile);
+    });
+    $('board').append(col);
+  });
+  const n=state.used.length;$('progressText').textContent=n+' из 9';$('progressBar').style.width=(n/9*100)+'%';
+  if(n===9){
+    const high=Math.max(...state.teams.map(t=>t.score));
+    const winners=state.teams.filter(t=>t.score===high).map(t=>t.name||'Команда');
+    $('result').hidden=false;$('result').textContent='🏆 '+(winners.length>1?'Ничья: '+winners.join(', '):'Победитель — '+winners[0])+'! '+high+' очков';
+  } else $('result').hidden=true;
+}
+function renderTeams(){
+  $('teams').replaceChildren();
+  state.teams.forEach((t,i)=>{
+    const el=document.createElement('div');el.className='team';el.style.setProperty('--team-color',colors[i]);
+    const name=document.createElement('div');name.className='team-name';
+    const dot=document.createElement('span');dot.className='team-dot';
+    const input=document.createElement('input');input.value=t.name;input.maxLength=35;input.setAttribute('aria-label','Название команды '+(i+1));
+    input.addEventListener('change',()=>{t.name=input.value.trim()||'Команда '+(i+1);input.value=t.name;save();renderBoard()});
+    name.append(dot,input);
+    const score=document.createElement('div');score.className='team-score';score.textContent=t.score;score.setAttribute('aria-label','Очки: '+t.score);
+    el.append(name,score);
+    if(state.teams.length>1&&state.used.length===0){const rm=button('×','remove-team',()=>{state.teams.splice(i,1);save();renderTeams()});rm.setAttribute('aria-label','Удалить команду '+(i+1));el.append(rm)}
+    $('teams').append(el);
+  });
+  $('addTeam').hidden=state.teams.length>=4||state.used.length>0;
+}
+function openQuestion(ci,qi){
+  if(state.used.includes(ci+'-'+qi))return;
+  current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
+  $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
+  $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('answer').textContent=current.a;
+  $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
+  $('questionDialog').showModal();$('reveal').focus();
+}
+function renderScoreButtons(){
+  $('scoreButtons').replaceChildren();
+  state.teams.forEach((t,i)=>{
+    const el=document.createElement('div');el.className='score-team';
+    const name=document.createElement('b');name.textContent=t.name;name.style.color=colors[i];
+    const group=document.createElement('div');
+    for(const sign of [1,-1]){
+      const btn=button((sign===1?'+':'−')+current.value,'score-btn '+(sign===1?'plus':'minus'),()=>{
+        if(awarded.has(i+':'+sign)||[...awarded].some(k=>k.startsWith(i+':')))return;
+        t.score+=sign*current.value;awarded.add(i+':'+sign);save();renderTeams();renderScoreButtons();
+      });
+      const selected=awarded.has(i+':'+sign);btn.classList.toggle('selected',selected);btn.disabled=[...awarded].some(k=>k.startsWith(i+':'));
+      btn.setAttribute('aria-label',(sign===1?'Начислить ':'Снять ')+current.value+' — '+t.name);
+      if(selected)btn.textContent='✓ '+btn.textContent;
+      group.append(btn);
+    }
+    el.append(name,group);$('scoreButtons').append(el);
+  });
+}
+function leaveQuestion(){
+  if(!current)return;
+  $('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
+}
+$('reveal').onclick=()=>{
+  if(!current||revealed)return;
+  revealed=true;state.used.push(current.ci+'-'+current.qi);save();
+  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();$('finish').focus();
+};
+$('finish').onclick=leaveQuestion;$('close').onclick=leaveQuestion;
+$('questionDialog').addEventListener('cancel',e=>{e.preventDefault();leaveQuestion()});
+$('addTeam').onclick=()=>{if(state.teams.length<4&&state.used.length===0){let n=1;while(state.teams.some(t=>t.name==='Команда '+n))n++;state.teams.push({name:'Команда '+n,score:0});save();renderTeams()}};
+$('reset').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick=()=>$('resetDialog').close();
+$('confirmReset').onclick=()=>{state=blank();save();renderTeams();renderBoard();$('resetDialog').close()};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+if(!document.documentElement.requestFullscreen)$('full').hidden=true;
+renderTeams();renderBoard();
