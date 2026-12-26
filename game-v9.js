@@ -21,6 +21,13 @@ const categories = [
     {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев',clip:'clips/dvenadtsat-mesyatsev.mp4'},
     {value:100,q:'Угадайте мультфильм',emoji:['🐈',{src:'sticker.webp'},'🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино',clip:'clips/prostokvashino.mp4'},
     {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка',clip:'clips/varezhka.mp4'}
+  ]},
+  {name:'Фильмы',icon:'🎞️',questions:[
+    {value:100,q:'Угадайте фильм по кадру',a:'Ирония судьбы',photo:'films/ironiya-sudby.jpg'},
+    {value:200,q:'Угадайте фильм по кадру',a:'Морозко',photo:'films/morozko.jpg'},
+    {value:300,q:'Угадайте фильм по кадру',a:'Чародеи',photo:'films/charodei.jpg'},
+    {value:400,q:'Угадайте фильм по кадру',a:'Карнавальная ночь',photo:'films/karnavalnaya-noch.jpg'},
+    {value:500,q:'Угадайте фильм по кадру',a:'Старый Новый год',photo:'films/staryy-novyy-god.jpg'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -105,6 +112,28 @@ function showClip(){
   video.src=question.clip;
   const playback=video.play();if(playback)playback.catch(()=>{});
 }
+function renderPhotoClue(){
+  const panel=$('photoClue');
+  panel.replaceChildren();
+  panel.hidden=!current.photo;
+  $('reveal').disabled=false;
+  if(!current.photo)return;
+  const question=current;
+  const status=document.createElement('p');
+  status.className='photo-status';status.textContent='Загрузка кадра…';
+  const img=document.createElement('img');img.alt='Кадр из фильма';img.hidden=true;
+  $('reveal').disabled=true;
+  img.addEventListener('load',()=>{
+    if(current!==question)return;
+    status.hidden=true;img.hidden=false;$('reveal').disabled=false;
+  });
+  img.addEventListener('error',()=>{
+    if(current!==question)return;
+    status.textContent='Кадр пока недоступен.';img.hidden=true;
+  });
+  panel.append(status,img);
+  img.src=question.photo;
+}
 function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
   clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
@@ -122,6 +151,7 @@ function openQuestion(ci,qi){
       }
     });
   }
+  renderPhotoClue();
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
   $('questionDialog').showModal();$('reveal').focus();
 }
@@ -145,10 +175,10 @@ function renderScoreButtons(){
 }
 function leaveQuestion(){
   if(!current)return;
-  clearClip();$('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
+  clearClip();$('photoClue').replaceChildren();$('photoClue').hidden=true;$('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
 }
 $('reveal').onclick=()=>{
-  if(!current||revealed)return;
+  if(!current||revealed||$('reveal').disabled)return;
   revealed=true;state.used.push(current.ci+'-'+current.qi);save();
   $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();$('finish').focus();
 };
