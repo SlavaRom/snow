@@ -1,20 +1,5 @@
 'use strict';
 const categories = [
-  {name:'Новогодние традиции',icon:'🎄',questions:[
-    {value:100,q:'Как зовут внучку и помощницу Деда Мороза?',a:'Снегурочка'},
-    {value:200,q:'В каком российском городе находится известная резиденция Деда Мороза?',a:'Великий Устюг'},
-    {value:300,q:'Какой российский правитель распорядился встречать Новый год 1 января, начиная с 1700 года?',a:'Пётр I'}
-  ]},
-  {name:'Зимнее кино',icon:'🎬',questions:[
-    {value:100,q:'В какой город случайно прилетает Женя Лукашин в фильме «Ирония судьбы, или С лёгким паром!»?',a:'Ленинград'},
-    {value:200,q:'Как зовут мальчика, которого семья оставила дома в фильме «Один дома»?',a:'Кевин Маккалистер'},
-    {value:300,q:'Как зовут главную героиню советского фильма-сказки «Морозко» 1964 года?',a:'Настенька'}
-  ]},
-  {name:'Новый год в мире',icon:'🌍',questions:[
-    {value:100,q:'В какой стране встречают Новый год, съедая 12 виноградин под удары часов?',a:'Испания'},
-    {value:200,q:'Как называется шотландский праздник встречи Нового года?',a:'Хогманай (Hogmanay)'},
-    {value:300,q:'Сколько раз традиционно звонят колокола буддийских храмов Японии в новогоднюю ночь?',a:'108 раз'}
-  ]},
   {name:'Мультики',icon:'🧸',questions:[
     {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето',clip:'clips/ded-moroz-i-leto.mp4'},
     {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик',clip:'clips/snegovik-pochtovik.mp4'},
@@ -43,11 +28,11 @@ const colors=['#8de6ca','#ffd58a','#a7c7ff','#f3aad0'];
 const blank=()=>({used:[],teams:[{name:'Команда 1',score:0},{name:'Команда 2',score:0}]});
 let state=blank();
 try {
-  const saved=JSON.parse(localStorage.getItem('moroznyi-raund-v1'));
+  const saved=JSON.parse(localStorage.getItem('moroznyi-raund-v2'));
   if(saved&&Array.isArray(saved.used)&&Array.isArray(saved.teams)&&saved.teams.length>=1&&saved.teams.length<=4&&saved.teams.every(t=>typeof t.name==='string'&&Number.isFinite(t.score)))state=saved;
 }catch{}
 let current=null,revealed=false,awarded=new Set();
-function save(){try{localStorage.setItem('moroznyi-raund-v1',JSON.stringify(state))}catch{}}
+function save(){try{localStorage.setItem('moroznyi-raund-v2',JSON.stringify(state))}catch{}}
 function button(text,cls,fn){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
 function renderBoard(){
   $('board').replaceChildren();
