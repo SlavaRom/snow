@@ -1,4 +1,20 @@
 'use strict';
+// Старые браузеры Smart TV могут не поддерживать replaceChildren и <dialog>.
+if(!Element.prototype.append)Element.prototype.append=function(){for(var i=0;i<arguments.length;i++)this.appendChild(typeof arguments[i]==='string'?document.createTextNode(arguments[i]):arguments[i])};
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){
+  while(this.firstChild)this.removeChild(this.firstChild);
+  for(var i=0;i<arguments.length;i++)this.appendChild(arguments[i]);
+};
+function openModal(dialog){
+  if(typeof dialog.showModal==='function')dialog.showModal();
+  else{dialog.setAttribute('open','');dialog.classList.add('fallback-modal');document.body.classList.add('modal-fallback-open')}
+}
+function closeModal(dialog){
+  if(typeof dialog.close==='function')dialog.close();
+  else{dialog.removeAttribute('open');dialog.classList.remove('fallback-modal');document.body.classList.remove('modal-fallback-open')}
+}
+function isOpen(dialog){return dialog.hasAttribute('open')}
+function focusControl(el){if(el)try{el.focus({preventScroll:true})}catch(e){el.focus()}}
 const categories = [
   {name:'Мультики',icon:'🧸',questions:[
     {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето',clip:'clips/ded-moroz-i-leto.mp4'},
@@ -45,7 +61,7 @@ function renderBoard(){
       const key=ci+'-'+qi;
       const used=state.used.includes(key);
       const tile=button('','tile',()=>openQuestion(ci,qi));
-      tile.disabled=used;tile.setAttribute('aria-label',cat.name+', '+q.value+' очков'+(used?', сыграно':''));
+      tile.dataset.category=ci;tile.dataset.value=q.value;tile.disabled=used;tile.setAttribute('aria-label',cat.name+', '+q.value+' очков'+(used?', сыграно':''));
       const strong=document.createElement('strong');strong.textContent=used?'✓':q.value;tile.append(strong);
       if(used){const label=document.createElement('span');label.textContent='Сыграно';tile.append(label)}
       col.append(tile);
@@ -118,6 +134,7 @@ function renderPhotoClue(){
   img.addEventListener('load',()=>{
     if(current!==question)return;
     status.hidden=true;img.hidden=false;$('reveal').disabled=false;
+    if(isOpen($('questionDialog'))&&document.activeElement===$('close'))focusControl($('reveal'));
   });
   img.addEventListener('error',()=>{
     if(current!==question)return;
@@ -129,6 +146,8 @@ function renderPhotoClue(){
 function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
   clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
+  $('questionDialog').classList.toggle('has-photo',!!current.photo);
+  $('questionDialog').classList.remove('is-revealed');
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
   $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('question').classList.toggle('long-question',current.q.length>150);$('answer').textContent=current.a;
@@ -145,7 +164,7 @@ function openQuestion(ci,qi){
   }
   renderPhotoClue();
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
-  $('questionDialog').showModal();$('reveal').focus();
+  openModal($('questionDialog'));focusControl($('reveal').disabled?$('close'):$('reveal'));
 }
 function renderScoreButtons(){
   $('scoreButtons').replaceChildren();
@@ -157,6 +176,7 @@ function renderScoreButtons(){
       if(awarded.has(i))return;
       t.score+=current.value;awarded.add(i);save();renderTeams();renderScoreButtons();
       $('finish').textContent='К игровому полю';
+      focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
     });
     btn.classList.toggle('selected',awarded.has(i));btn.disabled=awarded.has(i);
     btn.setAttribute('aria-label','Начислить '+current.value+' — '+t.name);
@@ -167,18 +187,72 @@ function renderScoreButtons(){
 }
 function leaveQuestion(){
   if(!current)return;
-  clearClip();$('photoClue').replaceChildren();$('photoClue').hidden=true;$('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
+  const previous=current;
+  clearClip();$('photoClue').replaceChildren();$('photoClue').hidden=true;closeModal($('questionDialog'));current=null;revealed=false;save();renderBoard();renderTeams();
+  const free=Array.from($('board').querySelectorAll('.tile:not(:disabled)'));
+  free.sort((a,b)=>{const distance=el=>Math.abs(Number(el.dataset.category)-previous.ci)*6+Math.abs(Number(el.dataset.value)-previous.value)/100;return distance(a)-distance(b)});
+  focusControl(free[0]||$('reset'));
 }
 $('reveal').onclick=()=>{
   if(!current||revealed||$('reveal').disabled)return;
-  revealed=true;state.used.push(current.ci+'-'+current.qi);save();
-  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();$('finish').focus();
+  revealed=true;$('questionDialog').classList.add('is-revealed');state.used.push(current.ci+'-'+current.qi);save();
+  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
 };
 $('finish').onclick=leaveQuestion;$('close').onclick=leaveQuestion;
 $('questionDialog').addEventListener('cancel',e=>{e.preventDefault();leaveQuestion()});
 $('addTeam').onclick=()=>{if(state.teams.length<4&&state.used.length===0){let n=1;while(state.teams.some(t=>t.name==='Команда '+n))n++;state.teams.push({name:'Команда '+n,score:0});save();renderTeams()}};
-$('reset').onclick=()=>$('resetDialog').showModal();$('cancelReset').onclick=()=>$('resetDialog').close();
-$('confirmReset').onclick=()=>{state=blank();save();renderTeams();renderBoard();$('resetDialog').close()};
+$('reset').onclick=()=>{openModal($('resetDialog'));focusControl($('cancelReset'))};$('cancelReset').onclick=()=>{closeModal($('resetDialog'));focusControl($('reset'))};
+$('confirmReset').onclick=()=>{state=blank();save();renderTeams();renderBoard();closeModal($('resetDialog'));focusControl($('board').querySelector('.tile:not(:disabled)'))};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
 if(!document.documentElement.requestFullscreen)$('full').hidden=true;
 renderTeams();renderBoard();
+
+// Пульт ДУ и клавиатура: пространственная навигация между видимыми кнопками.
+function navigationScope(){
+  if(isOpen($('resetDialog')))return $('resetDialog');
+  if(isOpen($('questionDialog')))return $('questionDialog');
+  return document.querySelector('.layout');
+}
+function navigationControls(scope){
+  return Array.from(scope.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]')).filter(el=>el.getClientRects().length&&el.getBoundingClientRect().width>0);
+}
+function moveFocus(direction){
+  const scope=navigationScope(),controls=navigationControls(scope);
+  if(!controls.length)return;
+  const from=document.activeElement;
+  if(controls.indexOf(from)===-1){
+    focusControl(scope===$('questionDialog')?(revealed?($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish')):($('reveal').disabled?$('close'):$('reveal'))):scope.querySelector('.tile:not(:disabled)')||controls[0]);return;
+  }
+  const rect=from.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  const horizontal=direction==='ArrowLeft'||direction==='ArrowRight',sign=(direction==='ArrowRight'||direction==='ArrowDown')?1:-1;
+  let best=null,bestScore=Infinity;
+  controls.forEach(el=>{
+    if(el===from)return;
+    const r=el.getBoundingClientRect(),dx=r.left+r.width/2-x,dy=r.top+r.height/2-y;
+    const main=(horizontal?dx:dy)*sign,side=Math.abs(horizontal?dy:dx);
+    if(main<=3)return;
+    const overlap=horizontal?Math.min(rect.bottom,r.bottom)-Math.max(rect.top,r.top):Math.min(rect.right,r.right)-Math.max(rect.left,r.left);
+    const score=main+side*2+(overlap>0?0:10000);
+    if(score<bestScore){bestScore=score;best=el}
+  });
+  if(best)focusControl(best);
+}
+document.addEventListener('keydown',e=>{
+  const code=e.keyCode||e.which;
+  const key=e.key&&e.key!=='Unidentified'?e.key:({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',27:'Escape',8:'Backspace',13:'Enter'}[code]);
+  const input=e.target&&e.target.tagName==='INPUT';
+  const back=key==='Escape'||key==='BrowserBack'||key==='GoBack'||code===10009||code===461||(key==='Backspace'&&!input);
+  if(back){
+    if(isOpen($('resetDialog'))){e.preventDefault();closeModal($('resetDialog'));focusControl($('reset'))}
+    else if(isOpen($('questionDialog'))){e.preventDefault();leaveQuestion()}
+    return;
+  }
+  if((key==='OK'||key==='Select')&&e.target&&e.target.tagName==='BUTTON'&&!e.target.disabled){e.preventDefault();e.target.click();return}
+  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].indexOf(key)!==-1&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+    if(input&&(key==='ArrowLeft'||key==='ArrowRight'))return;
+    if(e.target&&e.target.tagName==='VIDEO')return;
+    e.preventDefault();moveFocus(key);
+  }
+});
+$('resetDialog').addEventListener('cancel',e=>{e.preventDefault();closeModal($('resetDialog'));focusControl($('reset'))});
+if(window.matchMedia&&window.matchMedia('(min-width: 850px) and (min-aspect-ratio: 4/3)').matches)focusControl($('board').querySelector('.tile:not(:disabled)')||$('reset'));
