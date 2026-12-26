@@ -5,3 +5,5 @@
 
 .emoji-clues{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(12px,4vw,36px);font-size:clamp(54px,9vw,116px);line-height:1.35;margin:25px auto 8px;padding:8px 0}.emoji-clues span{display:inline-block;white-space:nowrap}
 @media(max-width:680px){.emoji-clues{font-size:clamp(44px,13vw,78px);gap:10px;margin:17px auto 5px}}
+
+.emoji-clues .clue-sticker{height:1.55em;width:auto;max-width:1.75em;object-fit:contain;display:block;flex-shrink:0}

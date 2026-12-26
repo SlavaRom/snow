@@ -19,8 +19,8 @@ const categories = [
     {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето'},
     {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик'},
     {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев'},
-    {value:100,q:'Угадайте мультфильм',emoji:['🐈','🐕','🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино'},
-    {value:500,q:'Угадайте мультфильм',emoji:['🧤','🐶'],emojiLabel:'Варежка, собака',a:'Варежка'}
+    {value:100,q:'Угадайте мультфильм',emoji:['🐈',{src:'sticker.webp'},'🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино'},
+    {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -85,7 +85,13 @@ function openQuestion(ci,qi){
   const clues=$('emojiClues');clues.replaceChildren();clues.hidden=!current.emoji;
   if(current.emoji){
     clues.setAttribute('role','img');clues.setAttribute('aria-label',current.emojiLabel);
-    current.emoji.forEach(emoji=>{const span=document.createElement('span');span.textContent=emoji;span.setAttribute('aria-hidden','true');clues.append(span)});
+    current.emoji.forEach(emoji=>{
+      if(typeof emoji==='string'){
+        const span=document.createElement('span');span.textContent=emoji;span.setAttribute('aria-hidden','true');clues.append(span);
+      }else{
+        const img=document.createElement('img');img.className='clue-sticker';img.src=emoji.src;img.alt='';img.setAttribute('aria-hidden','true');clues.append(img);
+      }
+    });
   }
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
   $('questionDialog').showModal();$('reveal').focus();
