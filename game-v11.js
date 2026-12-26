@@ -28,6 +28,13 @@ const categories = [
     {value:300,q:'Угадайте фильм по кадру',a:'Чародеи',photo:'films/charodei.jpg'},
     {value:400,q:'Угадайте фильм по кадру',a:'Карнавальная ночь',photo:'films/karnavalnaya-noch.jpg'},
     {value:500,q:'Угадайте фильм по кадру',a:'Старый Новый год',photo:'films/staryy-novyy-god.jpg?v=2'}
+  ]},
+  {name:'Мировые традиции',icon:'🌐',questions:[
+    {value:100,q:'В этой стране фламенко и корриды принято съедать 12 виноградин — по одной на каждый удар часов, чтобы привлечь удачу на весь следующий год. Назовите страну.',a:'Испания'},
+    {value:200,q:'В стране, подарившей миру порох, бумагу и компас, перед Новым годом принято устраивать генеральную уборку, чтобы вымести из дома все прошлогодние неудачи. Назовите страну.',a:'Китай'},
+    {value:300,q:'В этой стране улыбок, тропических пляжей и буддийских храмов традиционный Новый год отмечают в апреле, обливая друг друга водой в знак очищения и пожелания счастья. Назовите страну.',a:'Таиланд'},
+    {value:400,q:'На родине сказочника Ганса Христиана Андерсена существует необычная новогодняя традиция — разбивать старую посуду у порогов друзей и родственников, желая им удачи. Назовите страну.',a:'Дания'},
+    {value:500,q:'В этой южноамериканской стране, знаменитой своим кофе, в новогоднюю ночь под кровать кладут три картофелины: очищенную, наполовину очищенную и неочищенную. В полночь наугад вытаскивают одну из них, чтобы узнать, каким будет финансовое благополучие в наступающем году. Назовите страну.',a:'Колумбия'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -139,7 +146,7 @@ function openQuestion(ci,qi){
   clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
-  $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('answer').textContent=current.a;
+  $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('question').classList.toggle('long-question',current.q.length>150);$('answer').textContent=current.a;
   const clues=$('emojiClues');clues.replaceChildren();clues.hidden=!current.emoji;
   if(current.emoji){
     clues.setAttribute('role','img');clues.setAttribute('aria-label',current.emojiLabel);
