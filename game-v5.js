@@ -16,9 +16,11 @@ const categories = [
     {value:300,q:'Сколько раз традиционно звонят колокола буддийских храмов Японии в новогоднюю ночь?',a:'108 раз'}
   ]},
   {name:'Мультики',icon:'🧸',questions:[
-    {value:100,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето'},
-    {value:200,q:'Угадайте мультфильм',emoji:['☃️','✉️','🎄'],emojiLabel:'Снеговик, письмо, ёлка',a:'Снеговик-почтовик'},
-    {value:300,q:'Угадайте мультфильм',emoji:['🗓️','👧','❄️','🌼'],emojiLabel:'Календарь, девочка, снежинка, цветок',a:'Двенадцать месяцев'}
+    {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето'},
+    {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик'},
+    {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев'},
+    {value:100,q:'Угадайте мультфильм',emoji:['🐈','🐕','🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино'},
+    {value:500,q:'Угадайте мультфильм',emoji:['🧤','🐶'],emojiLabel:'Варежка, собака',a:'Варежка'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -40,7 +42,7 @@ function renderBoard(){
     const head=document.createElement('div');head.className='category-head';
     const icon=document.createElement('span');icon.className='category-icon';icon.textContent=cat.icon;icon.setAttribute('aria-hidden','true');
     const title=document.createElement('h3');title.textContent=cat.name;head.append(icon,title);col.append(head);
-    cat.questions.forEach((q,qi)=>{
+    cat.questions.map((q,qi)=>({q,qi})).sort((a,b)=>a.q.value-b.q.value).forEach(({q,qi})=>{
       const key=ci+'-'+qi;
       const used=state.used.includes(key);
       const tile=button('','tile',()=>openQuestion(ci,qi));
