@@ -23,11 +23,11 @@ const categories = [
     {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка',clip:'clips/varezhka.mp4'}
   ]},
   {name:'Фильмы',icon:'🎞️',questions:[
-    {value:100,q:'Угадайте фильм по кадру',a:'Ирония судьбы',photo:'films/ironiya-sudby.jpg'},
-    {value:200,q:'Угадайте фильм по кадру',a:'Морозко',photo:'films/morozko.jpg'},
+    {value:100,q:'Угадайте фильм по кадру',a:'Ирония судьбы',photo:'films/ironiya-sudby.png'},
+    {value:200,q:'Угадайте фильм по кадру',a:'Морозко',photo:'films/morozko.jpg?v=2'},
     {value:300,q:'Угадайте фильм по кадру',a:'Чародеи',photo:'films/charodei.jpg'},
     {value:400,q:'Угадайте фильм по кадру',a:'Карнавальная ночь',photo:'films/karnavalnaya-noch.jpg'},
-    {value:500,q:'Угадайте фильм по кадру',a:'Старый Новый год',photo:'films/staryy-novyy-god.jpg'}
+    {value:500,q:'Угадайте фильм по кадру',a:'Старый Новый год',photo:'films/staryy-novyy-god.jpg?v=2'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);

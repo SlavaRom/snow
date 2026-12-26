@@ -6,10 +6,10 @@
 
 | Очки | Фильм | Файл | Страница-источник |
 |---|---|---|---|
-| 100 | Ирония судьбы | ironiya-sudby.jpg | [Psychologies.today](https://psychologies.today/ironiya-sudby/) |
-| 200 | Морозко | morozko.jpg | [Киноафиша](https://www.kinoafisha.info/articles/vovse-ne-ot-skromnosti-nastenka-solgala-morozko-po-zhutkoy-prichine_id68224_a15448936/) |
+| 100 | Ирония судьбы | ironiya-sudby.png | Файл пользователя |
+| 200 | Морозко | morozko.jpg | Файл пользователя |
 | 300 | Чародеи | charodei.jpg | [iXBT Live](https://www.ixbt.com/live/movie/obzor-legendarnogo-filma-charodei-novogodnyaya-skazka-o-vsepobezhdayuschey-sile-lyubvi.html) |
 | 400 | Карнавальная ночь | karnavalnaya-noch.jpg | [Дом кино](https://www.domkino.tv/news/9893) |
-| 500 | Старый Новый год | staryy-novyy-god.jpg | [Дом кино](https://www.domkino.tv/news/9760) |
+| 500 | Старый Новый год | staryy-novyy-god.jpg | Файл пользователя |
 
 Права на публичное распространение кадров отдельно не проверялись.
