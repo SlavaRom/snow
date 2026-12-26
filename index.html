@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#101e2b">
 <title>Морозный раунд — новогодняя викторина</title>
 <meta name="description" content="Новогодняя командная викторина: четыре темы, четырнадцать вопросов и игра на очки.">
-<link rel="stylesheet" href="style-v6.css">
-<script src="game-v6.js" defer></script>
+<link rel="stylesheet" href="style-v7.css">
+<script src="game-v7.js" defer></script>
 </head>
 <body>
 <div class="snow" aria-hidden="true"><span>✦</span><span>❄</span><span>✧</span><span>❄</span><span>✦</span><span>✧</span><span>❄</span><span>✦</span></div>
@@ -29,7 +29,7 @@
 </main>
 <dialog id="questionDialog" class="question-dialog">
 <div class="dialog-top"><div id="category" class="category"></div><button id="close" class="quiet close" aria-label="Вернуться к игровому полю">✕</button></div>
-<div class="question-center"><div id="value" class="value"></div><p id="question" class="question"></p><div id="emojiClues" class="emoji-clues" hidden></div><div id="answerPanel" class="answer-panel" hidden><div class="answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><p id="answer"></p></div></div>
+<div class="question-center"><div id="value" class="value"></div><p id="question" class="question"></p><div id="emojiClues" class="emoji-clues" hidden></div><div id="answerPanel" class="answer-panel" hidden><div class="answer-label">ПРАВИЛЬНЫЙ ОТВЕТ</div><p id="answer"></p></div><div id="clipPanel" class="clip-panel" hidden></div></div>
 <div id="revealArea" class="dialog-actions"><button id="reveal" class="primary">Показать ответ</button></div>
 <div id="scoreArea" hidden><p class="score-instruction">Начислите очки команде или пропустите начисление</p><div id="scoreButtons"></div><div class="dialog-actions"><button id="finish" class="primary">Без начисления</button></div></div>
 </dialog>

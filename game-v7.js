@@ -16,11 +16,11 @@ const categories = [
     {value:300,q:'Сколько раз традиционно звонят колокола буддийских храмов Японии в новогоднюю ночь?',a:'108 раз'}
   ]},
   {name:'Мультики',icon:'🧸',questions:[
-    {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето'},
-    {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик'},
-    {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев'},
-    {value:100,q:'Угадайте мультфильм',emoji:['🐈',{src:'sticker.webp'},'🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино'},
-    {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка'}
+    {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето',clip:'clips/ded-moroz-i-leto.mp4'},
+    {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик',clip:'clips/snegovik-pochtovik.mp4'},
+    {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев',clip:'clips/dvenadtsat-mesyatsev.mp4'},
+    {value:100,q:'Угадайте мультфильм',emoji:['🐈',{src:'sticker.webp'},'🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино',clip:'clips/prostokvashino.mp4'},
+    {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка',clip:'clips/varezhka.mp4'}
   ]}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -76,9 +76,34 @@ function renderTeams(){
   });
   $('addTeam').hidden=state.teams.length>=4||state.used.length>0;
 }
+let activeVideo=null;
+function clearClip(){
+  if(activeVideo){
+    activeVideo.pause();activeVideo.removeAttribute('src');activeVideo.load();activeVideo=null;
+  }
+  $('clipPanel').replaceChildren();$('clipPanel').hidden=true;
+  $('question').hidden=false;
+}
+function showClip(){
+  if(!current||!current.clip)return;
+  const question=current;
+  const video=document.createElement('video');activeVideo=video;
+  video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label','Отрывок: '+question.a);
+  video.addEventListener('loadedmetadata',()=>{
+    if(activeVideo!==video||current!==question||!revealed)return;
+    $('clipPanel').hidden=false;$('question').hidden=true;$('emojiClues').hidden=true;
+  });
+  video.addEventListener('error',()=>{
+    if(activeVideo!==video)return;
+    $('clipPanel').hidden=true;$('question').hidden=false;$('emojiClues').hidden=!question.emoji;
+  });
+  $('clipPanel').append(video);
+  video.src=question.clip;
+  const playback=video.play();if(playback)playback.catch(()=>{});
+}
 function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
-  current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
+  clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
   $('value').textContent=current.value+' очков';$('question').textContent=current.q;$('answer').textContent=current.a;
@@ -116,12 +141,12 @@ function renderScoreButtons(){
 }
 function leaveQuestion(){
   if(!current)return;
-  $('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
+  clearClip();$('questionDialog').close();current=null;revealed=false;save();renderBoard();renderTeams();
 }
 $('reveal').onclick=()=>{
   if(!current||revealed)return;
   revealed=true;state.used.push(current.ci+'-'+current.qi);save();
-  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();$('finish').focus();
+  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();$('finish').focus();
 };
 $('finish').onclick=leaveQuestion;$('close').onclick=leaveQuestion;
 $('questionDialog').addEventListener('cancel',e=>{e.preventDefault();leaveQuestion()});

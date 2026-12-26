@@ -7,3 +7,5 @@
 @media(max-width:680px){.emoji-clues{font-size:clamp(44px,13vw,78px);gap:10px;margin:17px auto 5px}}
 
 .emoji-clues .clue-sticker{height:1.55em;width:auto;max-width:1.75em;object-fit:contain;display:block;flex-shrink:0}
+
+.clip-panel{max-width:720px;margin:17px auto 0;border-radius:14px;overflow:hidden;background:#071219;border:1px solid #426577}.clip-panel video{display:block;width:100%;max-height:43vh;object-fit:contain;background:#071219}
