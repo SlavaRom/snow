@@ -54,12 +54,15 @@ const categories = [
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
 const $=id=>document.getElementById(id);
 const colors=['#8de6ca','#ffd58a','#a7c7ff','#f3aad0'];
-const blank=()=>({used:[],teams:[{name:'Команда 1',score:0},{name:'Команда 2',score:0}]});
+const blank=()=>({used:[],teams:[{name:'Снеговики',score:0},{name:'Снежинки',score:0}]});
 let state=blank();
 try {
   const saved=JSON.parse(localStorage.getItem('moroznyi-raund-v2'));
   if(saved&&Array.isArray(saved.used)&&Array.isArray(saved.teams)&&saved.teams.length>=1&&saved.teams.length<=4&&saved.teams.every(t=>typeof t.name==='string'&&Number.isFinite(t.score)))state=saved;
 }catch{}
+// Обновляем прежние стандартные имена, не сбрасывая очки и пользовательские названия.
+if(state.teams[0]&&state.teams[0].name==='Команда 1')state.teams[0].name='Снеговики';
+if(state.teams[1]&&state.teams[1].name==='Команда 2')state.teams[1].name='Снежинки';
 let current=null,revealed=false,awarded=new Set();
 function save(){try{localStorage.setItem('moroznyi-raund-v2',JSON.stringify(state))}catch{}}
 function button(text,cls,fn){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b}
