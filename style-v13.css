@@ -179,3 +179,55 @@ body.modal-fallback-open{overflow:hidden}
   .category-head h3{font-size:13px}
   .audio-panel{padding:14px;margin-top:14px}
 }
+
+/* Игровое поле: каждая категория — отдельная строка. */
+.board{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+}
+.category-card{
+  display:grid;
+  grid-template-columns:minmax(160px,1.65fr) repeat(5,minmax(0,1fr));
+  grid-template-rows:minmax(78px,auto);
+  grid-auto-rows:auto;
+  align-self:stretch;
+  gap:9px;
+}
+.category-head{
+  flex-direction:row;
+  justify-content:flex-start;
+  text-align:left;
+  padding:12px 16px;
+  min-width:0;
+}
+.category-icon{flex-shrink:0}
+.category-head h3{line-height:1.15;overflow-wrap:anywhere}
+.tile{min-width:0;min-height:78px}
+.tile strong{font-size:clamp(24px,4vw,48px)}
+@media(min-width:850px) and (min-height:450px) and (min-aspect-ratio:4/3){
+  .board{gap:1.1vh}
+  .category-card{
+    grid-template-columns:minmax(0,1.65fr) repeat(5,minmax(0,1fr));
+    grid-template-rows:10.4vh;
+    grid-auto-rows:auto;
+    gap:.8vw;
+  }
+  .category-head{padding:.75vh 1vw;gap:.8vw}
+  .category-head h3{font-size:3.05vh}
+  .category-icon{font-size:3.6vh}
+  .tile{min-height:0}
+  .tile strong{font-size:5.7vh}
+  .tile:disabled strong{font-size:3.4vh}
+}
+@media(max-width:680px){
+  .board{gap:7px}
+  .category-card{grid-template-columns:minmax(0,1.85fr) repeat(5,minmax(0,1fr));grid-template-rows:minmax(62px,auto);gap:4px}
+  .category-head{padding:5px 3px;gap:3px;flex-direction:column;justify-content:center;text-align:center}
+  .category-head h3{font-size:11px;line-height:1.12}
+  .category-icon{font-size:17px}
+  .tile{min-height:62px;border-radius:8px;padding:2px}
+  .tile strong{font-size:clamp(13px,3.8vw,25px);letter-spacing:-.04em}
+  .tile:disabled strong{font-size:18px}
+  .tile:disabled span{display:none}
+}
