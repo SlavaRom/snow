@@ -43,6 +43,12 @@ const categories = [
       {src:'who/'+n+'.jpg',crop:[ [159,321],[158,322],[165,316],[146,314],[146,314] ][i],width:221},
       {src:'who/'+n+'_2.jpg',crop:n===5?[45,435]:null,width:221}
     ]
+  }))},
+  {name:'Шиворот-навыворот',icon:'🎵',questions:[
+    'Звенит январская вьюга','В лесу родилась ёлочка','Три белых коня','Кабы не было зимы','Пять минут'
+  ].map((a,i)=>({value:(i+1)*100,q:'Угадайте песню задом наперёд',a,
+    audio:'songs/'+((i+1)*100)+'-reverse.m4a',
+    originalAudio:'songs/'+((i+1)*100)+'-original.m4a'
   }))}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
@@ -98,7 +104,47 @@ function renderTeams(){
   });
   $('addTeam').hidden=state.teams.length>=4||state.used.length>0;
 }
-let activeVideo=null;
+let activeVideo=null,activeAudio=null;
+function clearAudio(){
+  if(activeAudio){
+    const audio=activeAudio;activeAudio=null;
+    audio.pause();audio.removeAttribute('src');audio.load();
+  }
+  $('audioPanel').replaceChildren();$('audioPanel').hidden=true;
+}
+function showAudio(original){
+  clearAudio();
+  if(!current||!current.audio)return;
+  const panel=$('audioPanel');
+  const audio=document.createElement('audio');activeAudio=audio;
+  audio.preload='auto';
+  const label=document.createElement('div');label.className='audio-label';label.textContent=original?'Оригинал песни':'Песня задом наперёд';
+  const track=document.createElement('div');track.className='audio-track';
+  const progress=document.createElement('div');track.append(progress);
+  const controls=document.createElement('div');controls.className='audio-controls';
+  const status=document.createElement('p');status.className='audio-status';status.setAttribute('aria-live','polite');status.textContent='Загрузка…';
+  const play=button('▶ Воспроизвести','primary audio-play',()=>{if(audio.paused)start();else audio.pause()});
+  const repeat=button('↻ Сначала','quiet audio-repeat',()=>{try{audio.currentTime=0}catch(e){}start()});
+  function start(){
+    if(activeAudio!==audio)return;
+    try{const p=audio.play();if(p&&p.catch)p.catch(()=>{if(activeAudio===audio)status.textContent='Нажмите «Воспроизвести», чтобы продолжить.'})}
+    catch(e){status.textContent='Нажмите «Воспроизвести», чтобы продолжить.'}
+  }
+  function time(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+  function update(){
+    if(activeAudio!==audio)return;
+    play.textContent=audio.paused?'▶ Воспроизвести':'❚❚ Пауза';
+    if(Number.isFinite(audio.duration)&&audio.duration>0){
+      progress.style.width=(100*audio.currentTime/audio.duration)+'%';
+      status.textContent=time(audio.currentTime)+' / '+time(audio.duration);
+    }
+  }
+  ['loadedmetadata','timeupdate','playing','pause','ended'].forEach(event=>audio.addEventListener(event,update));
+  audio.addEventListener('error',()=>{if(activeAudio===audio)status.textContent='Не удалось загрузить звук. Попробуйте открыть вопрос заново.'});
+  controls.append(play,repeat);panel.append(label,track,controls,status,audio);panel.hidden=false;
+  audio.src=original?current.originalAudio:current.audio;
+  start();
+}
 function clearClip(){
   if(activeVideo){
     activeVideo.pause();activeVideo.removeAttribute('src');activeVideo.load();activeVideo=null;
@@ -182,9 +228,10 @@ function renderPhotoClue(){
 }
 function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
-  clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
+  clearClip();clearAudio();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
   $('questionDialog').classList.toggle('has-photo',!!current.photo);
   $('questionDialog').classList.toggle('has-split',!!current.splitPhotos);
+  $('questionDialog').classList.toggle('has-audio',!!current.audio);
   $('questionDialog').classList.remove('is-revealed');
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
@@ -202,7 +249,7 @@ function openQuestion(ci,qi){
   }
   renderPhotoClue();
   $('answerPanel').hidden=true;$('scoreArea').hidden=true;$('revealArea').hidden=false;
-  openModal($('questionDialog'));focusControl($('reveal').disabled?$('close'):$('reveal'));
+  openModal($('questionDialog'));if(current.audio)showAudio(false);focusControl($('reveal').disabled?$('close'):$('reveal'));
 }
 function renderScoreButtons(){
   $('scoreButtons').replaceChildren();
@@ -226,7 +273,7 @@ function renderScoreButtons(){
 function leaveQuestion(){
   if(!current)return;
   const previous=current;
-  clearClip();$('photoClue').replaceChildren();$('photoClue').hidden=true;closeModal($('questionDialog'));current=null;revealed=false;save();renderBoard();renderTeams();
+  clearClip();clearAudio();$('photoClue').replaceChildren();$('photoClue').hidden=true;closeModal($('questionDialog'));current=null;revealed=false;save();renderBoard();renderTeams();
   const free=Array.from($('board').querySelectorAll('.tile:not(:disabled)'));
   free.sort((a,b)=>{const distance=el=>Math.abs(Number(el.dataset.category)-previous.ci)*6+Math.abs(Number(el.dataset.value)-previous.value)/100;return distance(a)-distance(b)});
   focusControl(free[0]||$('reset'));
@@ -241,7 +288,7 @@ $('reveal').onclick=()=>{
     stage.querySelector('.who-center').setAttribute('aria-hidden','true');
     stage.querySelectorAll('.who-side').forEach(el=>el.setAttribute('aria-hidden','false'));
   }
-  $('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
+  $('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();if(current.audio)showAudio(true);else showClip();focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
 };
 $('finish').onclick=leaveQuestion;$('close').onclick=leaveQuestion;
 $('questionDialog').addEventListener('cancel',e=>{e.preventDefault();leaveQuestion()});
