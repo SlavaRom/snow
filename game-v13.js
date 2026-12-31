@@ -16,21 +16,21 @@ function closeModal(dialog){
 function isOpen(dialog){return dialog.hasAttribute('open')}
 function focusControl(el){if(el)try{el.focus({preventScroll:true})}catch(e){el.focus()}}
 const categories = [
-  {name:'Мультики',icon:'🧸',questions:[
+  {name:'Без слов',icon:'🧸',questions:[
     {value:200,q:'Угадайте мультфильм',emoji:['👴🏻','❄️','⛱️'],emojiLabel:'Дедушка, снежинка, летний зонт',a:'Дед Мороз и лето',clip:'clips/ded-moroz-i-leto.mp4'},
     {value:400,q:'Угадайте мультфильм',emoji:['🥕','🪣','📬'],emojiLabel:'Морковь, ведро, почтовый ящик',a:'Снеговик-почтовик',clip:'clips/snegovik-pochtovik.mp4'},
     {value:300,q:'Угадайте мультфильм',emoji:['👧🏼','🌷','🎁'],emojiLabel:'Девочка, тюльпан, подарок',a:'Двенадцать месяцев',clip:'clips/dvenadtsat-mesyatsev.mp4'},
     {value:100,q:'Угадайте мультфильм',emoji:['🐈',{src:'sticker.webp'},'🐄'],emojiLabel:'Кот, собака, корова',a:'Простоквашино',clip:'clips/prostokvashino.mp4'},
     {value:500,q:'Угадайте мультфильм',emoji:['🧤',{src:'sticker.webp'}],emojiLabel:'Варежка, собака',a:'Варежка',clip:'clips/varezhka.mp4'}
   ]},
-  {name:'Фильмы',icon:'🎞️',questions:[
+  {name:'Где-то видел',icon:'🎞️',questions:[
     {value:100,q:'Угадайте фильм по кадру',a:'Ирония судьбы',photo:'films/ironiya-sudby.png'},
     {value:200,q:'Угадайте фильм по кадру',a:'Морозко',photo:'films/morozko.jpg?v=2'},
     {value:300,q:'Угадайте фильм по кадру',a:'Чародеи',photo:'films/charodei.jpg'},
     {value:400,q:'Угадайте фильм по кадру',a:'Карнавальная ночь',photo:'films/karnavalnaya-noch.jpg'},
     {value:500,q:'Угадайте фильм по кадру',a:'Старый Новый год',photo:'films/staryy-novyy-god.jpg?v=2'}
   ]},
-  {name:'Мировые традиции',icon:'🌐',questions:[
+  {name:'Вокруг света',icon:'🌐',questions:[
     {value:100,q:'В этой стране фламенко и корриды принято съедать 12 виноградин — по одной на каждый удар часов, чтобы привлечь удачу на весь следующий год. Назовите страну.',a:'Испания'},
     {value:200,q:'В стране, подарившей миру порох, бумагу и компас, перед Новым годом принято устраивать генеральную уборку, чтобы вымести из дома все прошлогодние неудачи. Назовите страну.',a:'Китай'},
     {value:300,q:'В этой стране улыбок, тропических пляжей и буддийских храмов традиционный Новый год отмечают в апреле, обливая друг друга водой в знак очищения и пожелания счастья. Назовите страну.',a:'Таиланд'},
