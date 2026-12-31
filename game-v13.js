@@ -36,7 +36,14 @@ const categories = [
     {value:300,q:'В этой стране улыбок, тропических пляжей и буддийских храмов традиционный Новый год отмечают в апреле, обливая друг друга водой в знак очищения и пожелания счастья. Назовите страну.',a:'Таиланд'},
     {value:400,q:'На родине сказочника Ганса Христиана Андерсена существует необычная новогодняя традиция — разбивать старую посуду у порогов друзей и родственников, желая им удачи. Назовите страну.',a:'Дания'},
     {value:500,q:'В этой южноамериканской стране, знаменитой своим кофе, в новогоднюю ночь под кровать кладут три картофелины: очищенную, наполовину очищенную и неочищенную. В полночь наугад вытаскивают одну из них, чтобы узнать, каким будет финансовое благополучие в наступающем году. Назовите страну.',a:'Колумбия'}
-  ]}
+  ]},
+  {name:'Кто там?',icon:'🎭',questions:[1,2,3,4,5].map((n,i)=>({
+    value:n*100,q:'Кто там?',a:'',photo:'who/'+n+'_1.jpg',
+    splitPhotos:[
+      {src:'who/'+n+'.jpg',crop:[ [159,321],[158,322],[165,316],[146,314],[146,314] ][i],width:221},
+      {src:'who/'+n+'_2.jpg',crop:n===5?[45,435]:null,width:221}
+    ]
+  }))}
 ];
 const totalQuestions=categories.reduce((total,cat)=>total+cat.questions.length,0);
 const $=id=>document.getElementById(id);
@@ -120,9 +127,39 @@ function showClip(){
   video.src=question.clip;
   const playback=video.play();if(playback)playback.catch(()=>{});
 }
+function renderSplitClue(){
+  const panel=$('photoClue'),question=current;
+  panel.classList.add('who-clue');panel.hidden=false;
+  const stage=document.createElement('div');stage.className='who-stage';
+  const status=document.createElement('p');status.className='photo-status who-status';status.textContent='Загрузка фотографий…';
+  const center=document.createElement('div');center.className='who-center';
+  const original=document.createElement('img');original.className='who-original';original.alt='Загадочное фото';
+  center.append(original);stage.append(center);
+  let remaining=3,failed=false;
+  $('reveal').disabled=true;
+  function loaded(){if(current!==question)return;if(--remaining===0&&!failed){status.hidden=true;$('reveal').disabled=false;if(isOpen($('questionDialog'))&&document.activeElement===$('close'))focusControl($('reveal'));}}
+  function error(){if(current!==question)return;failed=true;status.hidden=false;status.textContent='Не удалось загрузить фотографии. Закройте вопрос и попробуйте снова.';}
+  function load(img,src){img.addEventListener('load',loaded);img.addEventListener('error',error);img.src=src;}
+  question.splitPhotos.forEach((photo,i)=>{
+    const slot=document.createElement('div');slot.className='who-side '+(i===0?'who-left':'who-right');
+    slot.setAttribute('aria-hidden','true');
+    const img=document.createElement('img');img.alt=i===0?'Кадр из фильма':'Исходная фотография';
+    if(photo.crop){
+      const frame=document.createElement('div');frame.className='who-crop';
+      const ratio=(photo.crop[1]-photo.crop[0])/photo.width;
+      frame.style.setProperty('--crop-padding',(ratio*100)+'%');
+      frame.style.setProperty('--crop-max','calc(var(--who-height) * '+(1/ratio)+')');
+      img.style.transform='translateY(-'+(photo.crop[0]/480*100)+'%)';
+      frame.append(img);slot.append(frame);
+    }else slot.append(img);
+    stage.append(slot);load(img,photo.src);
+  });
+  panel.append(stage,status);load(original,question.photo);
+}
 function renderPhotoClue(){
   const panel=$('photoClue');
-  panel.replaceChildren();
+  panel.replaceChildren();panel.classList.remove('who-clue');
+  if(current.splitPhotos){renderSplitClue();return;}
   panel.hidden=!current.photo;
   $('reveal').disabled=false;
   if(!current.photo)return;
@@ -147,6 +184,7 @@ function openQuestion(ci,qi){
   if(state.used.includes(ci+'-'+qi))return;
   clearClip();current={ci,qi,...categories[ci].questions[qi]};revealed=false;awarded=new Set();
   $('questionDialog').classList.toggle('has-photo',!!current.photo);
+  $('questionDialog').classList.toggle('has-split',!!current.splitPhotos);
   $('questionDialog').classList.remove('is-revealed');
   $('finish').textContent='Без начисления';
   $('category').textContent=categories[ci].icon+'  '+categories[ci].name;
@@ -196,7 +234,14 @@ function leaveQuestion(){
 $('reveal').onclick=()=>{
   if(!current||revealed||$('reveal').disabled)return;
   revealed=true;$('questionDialog').classList.add('is-revealed');state.used.push(current.ci+'-'+current.qi);save();
-  $('answerPanel').hidden=false;$('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
+  $('answerPanel').hidden=!!current.splitPhotos;
+  if(current.splitPhotos){
+    const stage=$('photoClue').querySelector('.who-stage');
+    stage.classList.add('who-revealed');
+    stage.querySelector('.who-center').setAttribute('aria-hidden','true');
+    stage.querySelectorAll('.who-side').forEach(el=>el.setAttribute('aria-hidden','false'));
+  }
+  $('revealArea').hidden=true;$('scoreArea').hidden=false;renderScoreButtons();showClip();focusControl($('scoreButtons').querySelector('.score-btn:not(:disabled)')||$('finish'));
 };
 $('finish').onclick=leaveQuestion;$('close').onclick=leaveQuestion;
 $('questionDialog').addEventListener('cancel',e=>{e.preventDefault();leaveQuestion()});
